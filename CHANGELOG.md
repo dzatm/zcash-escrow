@@ -4,6 +4,9 @@
 
 ### Added
 
+- Disclosure package spec, v1 draft (`docs/disclosure-spec/`): fields, the 11 verification steps,
+  memo attachments, and 15 shared test vectors on real mainnet transactions (3 pass, 12 fail with
+  the expected reason), run in CI as `shared_test_vectors`.
 - Payout disclosure: `zescrow-frost disclose` writes a package for one Orchard/Ironwood output of a
   mined transaction (txid, height, pool, action index, payee, that output's `esk`, `cmx`, memo,
   value); `zescrow-frost verify-disclosure` checks it against raw transaction bytes the verifier

@@ -552,6 +552,9 @@ $ZF verify-disclosure --disclosure docs/disclosure-example/refund-2badd9bc.discl
   --verdict docs/disclosure-example/RHB-1796097675-stage-2-refund.json   # optional: the memo must carry this file's hash
 ```
 
+The package format, the verification steps and shared test vectors are written up in
+[docs/disclosure-spec](docs/disclosure-spec/README.md).
+
 It prints each check and `"result": "PASS"`, or `"result": "FAIL"` with the reason (exit status 1).
 Any explorer's raw hex works too, e.g.
 `curl -s https://api.blockchair.com/zcash/raw/transaction/<txid> | jq -r '.data[].raw_transaction'`.

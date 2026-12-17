@@ -1,0 +1,22 @@
+{
+  "spec": "zescrow.payout-disclosure/1",
+  "note": "Each case names a package, the raw transaction a verifier would fetch, and an optional attachment (signed verdict or stage file). 'set' overrides fields of the package before verifying. 'expect' is PASS or a substring of the failure reason. All transactions are Zcash mainnet.",
+  "cases": [
+    {"name": "stage-refund-pass", "package": "refund-2badd9bc.disclosure.json", "tx": "2badd9bc.tx.hex", "attachment": "RHB-1796097675-stage-2-refund.json", "expect": "PASS"},
+    {"name": "stage-refund-pass-no-attachment", "package": "refund-2badd9bc.disclosure.json", "tx": "2badd9bc.tx.hex", "expect": "PASS"},
+    {"name": "verdict-refund-pass", "package": "verdict-50407885.disclosure.json", "tx": "mainnet-verdict.tx.hex", "attachment": "mainnet-verdict.verdict.json", "expect": "PASS"},
+
+    {"name": "unknown-schema", "package": "refund-2badd9bc.disclosure.json", "tx": "2badd9bc.tx.hex", "set": {"schema": "zescrow.payout-disclosure/2"}, "expect": "unknown disclosure schema"},
+    {"name": "payee-on-other-network", "package": "refund-2badd9bc.disclosure.json", "tx": "2badd9bc.tx.hex", "set": {"network": "test"}, "expect": "payee address is not a test address"},
+    {"name": "tx-bytes-of-another-tx", "package": "refund-2badd9bc.disclosure.json", "tx": "mainnet-verdict.tx.hex", "expect": "the transaction bytes have txid"},
+    {"name": "action-index-out-of-range", "package": "refund-2badd9bc.disclosure.json", "tx": "2badd9bc.tx.hex", "set": {"action_index": 9}, "expect": "there is no action 9"},
+    {"name": "wrong-pool", "package": "refund-2badd9bc.disclosure.json", "tx": "2badd9bc.tx.hex", "set": {"pool": "orchard"}, "expect": "there is no action 1"},
+    {"name": "cmx-of-another-action", "package": "refund-2badd9bc.disclosure.json", "tx": "2badd9bc.tx.hex", "set": {"action_index": 0}, "expect": "has cmx"},
+    {"name": "wrong-esk", "package": "refund-2badd9bc.disclosure.json", "tx": "2badd9bc.tx.hex", "set": {"esk": "0100000000000000000000000000000000000000000000000000000000000000"}, "expect": "does not decrypt"},
+    {"name": "esk-of-another-output", "package": "refund-2badd9bc.disclosure.json", "tx": "2badd9bc.tx.hex", "set": {"esk": "@verdict-50407885.disclosure.json#esk"}, "expect": "does not decrypt"},
+    {"name": "claimed-value-differs", "package": "refund-2badd9bc.disclosure.json", "tx": "2badd9bc.tx.hex", "set": {"value": 176706}, "expect": "note value is 176705 zat"},
+    {"name": "claimed-memo-differs", "package": "refund-2badd9bc.disclosure.json", "tx": "2badd9bc.tx.hex", "set": {"memo": "zescrow stage 00000000000000000000000000000000"}, "expect": "the note's memo is"},
+    {"name": "attachment-of-another-deal", "package": "refund-2badd9bc.disclosure.json", "tx": "2badd9bc.tx.hex", "attachment": "mainnet-verdict.verdict.json", "expect": "but the given file hashes to"},
+    {"name": "verdict-memo-with-stage-file", "package": "verdict-50407885.disclosure.json", "tx": "mainnet-verdict.tx.hex", "attachment": "RHB-1796097675-stage-2-refund.json", "expect": "but the given file hashes to"}
+  ]
+}

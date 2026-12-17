@@ -586,6 +586,54 @@ mod tests {
         assert!(err.contains(want), "expected {want:?} in: {err}");
     }
 
+    /// Runs every case in docs/disclosure-spec/vectors/vectors.json, the shared test vectors.
+    #[test]
+    fn shared_test_vectors() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../docs/disclosure-spec/vectors");
+        let read = |f: &str| std::fs::read(dir.join(f)).unwrap_or_else(|e| panic!("{f}: {e}"));
+        let spec: serde_json::Value = serde_json::from_slice(&read("vectors.json")).unwrap();
+        let cases = spec["cases"].as_array().unwrap();
+        assert!(cases.len() >= 10);
+        for c in cases {
+            let name = c["name"].as_str().unwrap();
+            let mut pkg: serde_json::Value =
+                serde_json::from_slice(&read(c["package"].as_str().unwrap())).unwrap();
+            if let Some(set) = c.get("set").and_then(|s| s.as_object()) {
+                for (k, v) in set {
+                    let v = match v.as_str().and_then(|s| s.strip_prefix('@')) {
+                        Some(r) => {
+                            let (file, field) = r.split_once('#').unwrap();
+                            let other: serde_json::Value =
+                                serde_json::from_slice(&read(file)).unwrap();
+                            other[field].clone()
+                        }
+                        None => v.clone(),
+                    };
+                    pkg[k] = v;
+                }
+            }
+            let d: Disclosure = serde_json::from_value(pkg).unwrap();
+            let tx = String::from_utf8(read(c["tx"].as_str().unwrap())).unwrap();
+            let att = c.get("attachment").and_then(|a| a.as_str()).map(|f| read(f));
+            let got = verify(&d, &tx, att.as_deref());
+            match c["expect"].as_str().unwrap() {
+                "PASS" => assert_eq!(got.unwrap_or_else(|e| panic!("{name}: {e}")).result, "PASS"),
+                want => {
+                    let err = got.err().unwrap_or_else(|| panic!("{name}: passed, expected {want:?}"));
+                    assert!(err.to_string().contains(want), "{name}: expected {want:?} in: {err}");
+                }
+            }
+        }
+    }
+
+    /// Prints the package in docs/disclosure-spec/vectors/verdict-50407885.disclosure.json.
+    #[test]
+    #[ignore]
+    fn print_mainnet_verdict_package() {
+        println!("{}", serde_json::to_string_pretty(&pkg()).unwrap());
+    }
+
     #[test]
     fn disclose_from_pczt_names_the_payout_and_verifies() {
         let d = pkg();
