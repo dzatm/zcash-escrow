@@ -615,12 +615,13 @@ mod tests {
             }
             let d: Disclosure = serde_json::from_value(pkg).unwrap();
             let tx = String::from_utf8(read(c["tx"].as_str().unwrap())).unwrap();
-            let att = c.get("attachment").and_then(|a| a.as_str()).map(|f| read(f));
+            let att = c.get("attachment").and_then(|a| a.as_str()).map(&read);
             let got = verify(&d, &tx, att.as_deref());
             match c["expect"].as_str().unwrap() {
                 "PASS" => assert_eq!(got.unwrap_or_else(|e| panic!("{name}: {e}")).result, "PASS"),
                 want => {
-                    let err = got.err().unwrap_or_else(|| panic!("{name}: passed, expected {want:?}"));
+                    let err =
+                        got.err().unwrap_or_else(|| panic!("{name}: passed, expected {want:?}"));
                     assert!(err.to_string().contains(want), "{name}: expected {want:?} in: {err}");
                 }
             }
